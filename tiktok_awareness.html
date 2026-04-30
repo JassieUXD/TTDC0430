@@ -1240,13 +1240,15 @@ function goInline(c){
   di.style.width = '10px';
   setTimeout(()=>{
     show(document.getElementById('diInline'));
-    // 量内容实际宽度
-    const closeW = 20, padW = 24, dotW = 14, gap = 8;
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    ctx.font = '11px -apple-system,sans-serif';
-    const txtW = ctx.measureText(c.inlineText).width;
-    const totalW = Math.min(Math.ceil(padW + dotW + gap + txtW + gap + closeW + 8), 320);
+    // 用真实 DOM 量文字宽，确保两侧 padding 对称
+    const ruler = document.createElement('span');
+    ruler.style.cssText = 'position:fixed;top:-9999px;visibility:hidden;white-space:nowrap;font:600 11px -apple-system,sans-serif;';
+    ruler.textContent = c.inlineText;
+    document.body.appendChild(ruler);
+    const txtW = ruler.offsetWidth;
+    ruler.remove();
+    // pad(12) + dot(6) + gap(8) + text + gap(8) + close(16) + pad(12) = 62 + txtW
+    const totalW = Math.min(Math.ceil(62 + txtW), 300);
     di.style.width = totalW + 'px';
   }, 260);
   autoT=setTimeout(goDefault,5000);
